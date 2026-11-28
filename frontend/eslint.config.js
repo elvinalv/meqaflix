@@ -19,4 +19,5 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  { files: ['src/components/AdminTable.tsx'], rules: { 'react-hooks/incompatible-library': 'off' } },
 ])

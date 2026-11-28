@@ -1,1 +1,122 @@
 @import "tailwindcss";
+@import "./App.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@font-face {
+  font-family: "DM Sans";
+  src: url("./assets/fonts/dm-sans.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("./assets/fonts/barlow-condensed-semibold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--subtle);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --font-sans: "DM Sans", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --background: #101113;
+  --foreground: #f5f4f2;
+  --surface: #18191c;
+  --secondary: #26282d;
+  --muted: #202226;
+  --subtle: #aaaeb6;
+  --border: #35373d;
+  --primary: #c32d36;
+  --primary-foreground: #fff;
+  --brand: #fa5961;
+  --ring: #ff9a9d;
+  --destructive: #ff8488;
+  --radius-md: 6px;
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+:root.light, :root[data-theme="light"] {
+  color-scheme: light;
+  --background: #faf9f7;
+  --foreground: #1f2023;
+  --surface: #fff;
+  --secondary: #e5e3e0;
+  --muted: #f0eeeb;
+  --subtle: #585b63;
+  --border: #d5d3d0;
+  --brand: #b72530;
+  --ring: #ab2834;
+  --destructive: #ac2430;
+}
+
+body {
+  margin: 0;
+  min-width: 280px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 1rem;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, a, input, textarea, select {
+  touch-action: manipulation;
+}
+
+button:not(:disabled), select:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #fff;
+  background: #a42b35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .001ms !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+@theme inline {
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+}
+
+@theme inline {
+ --color-sidebar: var(--surface);
+ --color-sidebar-foreground: var(--foreground);
+ --color-sidebar-accent: var(--muted);
+ --color-sidebar-accent-foreground: var(--foreground);
+ --color-sidebar-border: var(--border);
+ --color-sidebar-ring: var(--ring);
+}
+@layer base {
+  * { border-color: var(--border); }
+}

@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+  watchlist Movie[]  @relation("UserWatchlist")
+  createdAt DateTime @default(now())
+}
+
+model Movie {
+  id             Int      @id @default(autoincrement())
+  title          String
+  description    String
+  type           String   @default("movie")
+  genre          String
+  releaseYear    Int
+  rating         Float    @default(0)
+  duration       String?
+  posterUrl      String
+  backdropUrl    String?
+  trailerUrl     String?
+  isFeatured     Boolean  @default(false)
+  usersWatchlist User[]   @relation("UserWatchlist")
+  createdAt      DateTime @default(now())
+
+  @@index([type])
+  @@index([isFeatured])
+  @@index([title])
+}
