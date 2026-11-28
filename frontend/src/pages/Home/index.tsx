@@ -21,7 +21,7 @@ function Shelf({ type }: { type: Kind }) {
       to={type === 'movie' ? '/movies' : '/series'}
     >
       {query.isLoading ? (
-        <Loading cards />
+        <Loading cards={12} />
       ) : query.isError ? (
         <Failure error={query.error} retry={query.refetch} />
       ) : query.data?.items.length ? (

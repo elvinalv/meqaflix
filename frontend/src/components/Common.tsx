@@ -3,34 +3,41 @@ import { Skeleton } from './ui/skeleton'
 import { Spinner } from './ui/spinner'
 import { useId, type FormHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Film } from 'lucide-react'
+import { ArrowRight, Clapperboard, Film } from 'lucide-react'
 import { useUi } from '@/lib/ui'
 import { Input } from './ui/input'
 import { Button } from './ui/button'
+import './loading.css'
 
-export function Loading({ cards = false, screen = false }: { cards?: boolean; screen?: boolean }) {
+export function Loading({ cards, screen = false }: { cards?: number; screen?: boolean }) {
   const { t } = useUi()
   const label = t('Yüklənir…', 'Loading…')
   if (cards) {
     return (
       <div role="status" aria-label={label} className="poster-grid">
-        {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="aspect-[2/3] motion-reduce:animate-none" />
+        {Array.from({ length: cards }, (_, i) => (
+          <div key={i} aria-hidden="true">
+            <Skeleton className="aspect-[2/3] motion-reduce:animate-none" />
+            <Skeleton className="mt-2.5 h-4 w-3/4 motion-reduce:animate-none" />
+            <Skeleton className="mt-2 h-3 w-1/2 motion-reduce:animate-none" />
+          </div>
         ))}
       </div>
     )
   }
   if (screen) {
     return (
-      <div
-        role="status"
-        className="loading-screen grid min-h-[70svh] place-content-center justify-items-center gap-3 bg-background px-4 text-center"
-      >
-        <span className="brand">
+      <div role="status" className="loading-screen">
+        <div className="loading-orbit" aria-hidden="true">
+          <div className="loading-emblem">
+            <Clapperboard />
+          </div>
+          <Spinner className="loading-spinner" strokeWidth={0.9} />
+        </div>
+        <span className="brand loading-brand" aria-hidden="true">
           Meqa<span>Flix</span>
         </span>
-        <Spinner aria-hidden="true" className="size-7 text-primary motion-reduce:animate-none" />
-        <span className="text-sm text-muted-foreground">{label}</span>
+        <span className="loading-label">{label}</span>
       </div>
     )
   }

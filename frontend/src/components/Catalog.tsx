@@ -1,4 +1,4 @@
-import { Input } from '@/components/ui/input'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { useSearchParams } from 'react-router-dom'
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -40,15 +40,19 @@ export default function Catalog({ type, search = false }: { type: Kind; search?:
             change('q', String(new FormData(event.currentTarget).get('q') || '').trim())
           }}
         >
-          <Search size={18} />
-          <Input
-            name="q"
-            type="search"
-            maxLength={160}
-            defaultValue={q}
-            placeholder={t('Adına görə axtar…', 'Search by title…')}
-            aria-label={t('Adına görə axtar', 'Search by title')}
-          />
+          <InputGroup className="h-11 min-w-0 flex-1 rounded-md bg-background">
+            <InputGroupAddon className="shrink-0 ps-3">
+              <Search aria-hidden="true" className="size-[1.125rem] shrink-0" />
+            </InputGroupAddon>
+            <InputGroupInput
+              name="q"
+              type="search"
+              maxLength={160}
+              defaultValue={q}
+              placeholder={t('Adına görə axtar…', 'Search by title…')}
+              aria-label={t('Adına görə axtar', 'Search by title')}
+            />
+          </InputGroup>
           <Button type="submit">{t('Axtar', 'Search')}</Button>
         </form>
         {search && (
@@ -81,7 +85,7 @@ export default function Catalog({ type, search = false }: { type: Kind; search?:
       ) : result.isError ? (
         <Failure error={result.error} retry={result.refetch} />
       ) : !result.currentData ? (
-        <Loading cards />
+        <Loading cards={6} />
       ) : result.currentData.items.length ? (
         <MovieGrid movies={result.currentData.items} />
       ) : (

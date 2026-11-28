@@ -10,7 +10,7 @@ export default function Watchlist() {
       {query.isError ? (
         <Failure error={query.error} retry={query.refetch} />
       ) : !query.data ? (
-        <Loading cards />
+        <Loading cards={6} />
       ) : query.data.length ? (
         <MovieGrid movies={query.data} />
       ) : (

@@ -66,7 +66,7 @@ function Navbar() {
             aria-label={t('Axtarış', 'Search')}
             to="/search"
           >
-            <SearchIcon />
+            <SearchIcon aria-hidden="true" />
           </Link>
           <Button
             variant="ghost"
