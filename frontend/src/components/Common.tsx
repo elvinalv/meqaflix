@@ -3,7 +3,7 @@ import { Skeleton } from './ui/skeleton'
 import { Spinner } from './ui/spinner'
 import { useId, type FormHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Clapperboard, Film } from 'lucide-react'
+import { ArrowRight, Film } from 'lucide-react'
 import { useUi } from '@/lib/ui'
 import { Input } from './ui/input'
 import { Button } from './ui/button'
@@ -28,16 +28,11 @@ export function Loading({ cards, screen = false }: { cards?: number; screen?: bo
   if (screen) {
     return (
       <div role="status" className="loading-screen">
-        <div className="loading-orbit" aria-hidden="true">
-          <div className="loading-emblem">
-            <Clapperboard />
-          </div>
-          <Spinner className="loading-spinner" strokeWidth={0.9} />
-        </div>
+        <Spinner aria-hidden="true" className="loading-spinner" strokeWidth={1.2} />
         <span className="brand loading-brand" aria-hidden="true">
           Meqa<span>Flix</span>
         </span>
-        <span className="loading-label">{label}</span>
+        <span className="sr-only">{label}</span>
       </div>
     )
   }
@@ -59,10 +54,10 @@ export function Failure({ error, retry }: { error: unknown; retry: () => void })
     </Alert>
   )
 }
-export function Empty({ children }: { children: ReactNode }) {
+export function Empty({ children, showIcon = true }: { children: ReactNode; showIcon?: boolean }) {
   return (
     <div className="empty">
-      <Film aria-hidden="true" />
+      {showIcon && <Film aria-hidden="true" />}
       <p>{children}</p>
     </div>
   )

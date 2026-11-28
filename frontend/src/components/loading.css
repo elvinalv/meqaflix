@@ -12,51 +12,19 @@
     var(--background);
 }
 
+.page > .loading-screen {
+  min-block-size: 48svh;
+}
+
 .app-shell:not(:has(.topbar)) > main > .loading-screen {
   min-block-size: 100svh;
 }
 
-.loading-orbit {
-  position: relative;
-  display: grid;
-  width: clamp(5.75rem, 14vw, 7rem);
+.loading-screen .loading-spinner {
+  width: clamp(3.25rem, 12vw, 4.5rem);
+  height: auto;
   aspect-ratio: 1;
-  place-items: center;
-  margin-bottom: 1.25rem;
-}
-
-.loading-orbit::before {
-  position: absolute;
-  inset: 8%;
-  border: 1px solid color-mix(in srgb, var(--brand) 28%, transparent);
-  border-radius: 50%;
-  box-shadow: 0 0 2.5rem color-mix(in srgb, var(--primary) 12%, transparent);
-  content: '';
-}
-
-.loading-emblem {
-  display: grid;
-  width: 56%;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--brand) 42%, var(--border));
-  border-radius: 24%;
-  background: linear-gradient(145deg, color-mix(in srgb, var(--brand) 17%, var(--surface)), var(--surface));
-  box-shadow: 0 .6rem 1.5rem color-mix(in srgb, var(--primary) 18%, transparent);
-  color: var(--brand);
-}
-
-.loading-emblem svg {
-  width: 50%;
-  height: 50%;
-  stroke-width: 1.65;
-}
-
-.loading-orbit .loading-spinner {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  margin-block-end: 1.25rem;
   color: var(--brand);
   animation-duration: 1.65s;
 }
@@ -65,13 +33,6 @@
   font-size: clamp(2.55rem, 8vw, 3.35rem);
 }
 
-.loading-label {
-  margin-block-start: .65rem;
-  color: var(--subtle);
-  font-size: .95rem;
-  font-weight: 550;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .loading-orbit .loading-spinner { animation-name: none; }
+  .loading-screen .loading-spinner { animation-name: none; }
 }

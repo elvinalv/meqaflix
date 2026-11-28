@@ -79,17 +79,21 @@ export default function Catalog({ type, search = false }: { type: Kind; search?:
         </label>
       </div>
       {search && !q ? (
-        <Empty>
+        <Empty showIcon={false}>
           {t('Axtarış üçün film və ya serialın adını yazın.', 'Enter a film or series title to search.')}
         </Empty>
       ) : result.isError ? (
         <Failure error={result.error} retry={result.refetch} />
       ) : !result.currentData ? (
-        <Loading cards={6} />
+        search ? (
+          <Loading screen />
+        ) : (
+          <Loading cards={6} />
+        )
       ) : result.currentData.items.length ? (
         <MovieGrid movies={result.currentData.items} />
       ) : (
-        <Empty>{t('Nəticə tapılmadı.', 'No results found.')}</Empty>
+        <Empty showIcon={!search}>{t('Nəticə tapılmadı.', 'No results found.')}</Empty>
       )}
       {(!search || q) && (page > 1 || result.currentData?.hasNext) && (
         <nav className="paginator" aria-label={t('Səhifələr', 'Pagination')}>
