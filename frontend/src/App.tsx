@@ -177,7 +177,7 @@ export default function App() {
     <ConfirmationProvider>
       <div className="app-shell">
         {location.pathname !== '/admin' && <Navbar key={location.pathname} />}
-        <main>
+        <main key={location.pathname} className="route-content">
           <Routes>
             <Route index element={<Home />} />
             <Route path="movies" element={<Movies />} />

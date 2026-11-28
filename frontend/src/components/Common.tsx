@@ -9,6 +9,19 @@ import { Input } from './ui/input'
 import { Button } from './ui/button'
 import './loading.css'
 
+export function LoadingTransition({ loading, children }: { loading: boolean; children: ReactNode }) {
+  return (
+    <div className="loading-view" data-loading={loading}>
+      <div className="loading-view-screen" aria-hidden={!loading}>
+        <Loading screen />
+      </div>
+      <div className="loading-view-content" inert={loading}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export function Loading({ cards, screen = false }: { cards?: number; screen?: boolean }) {
   const { t } = useUi()
   const label = t('Yüklənir…', 'Loading…')

@@ -5,7 +5,7 @@ import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import { api } from '@/lib/api'
 import { genres, useUi } from '@/lib/ui'
 import type { Kind } from '@/lib/types'
-import { Empty, Failure, Loading, Page } from './Common'
+import { Empty, Failure, Loading, LoadingTransition, Page } from './Common'
 import { MovieGrid } from './MovieCard'
 import { Button } from './ui/button'
 
@@ -24,6 +24,21 @@ export default function Catalog({ type, search = false }: { type: Kind; search?:
     else next.delete(key)
     setParams(next)
   }
+  const items = result.currentData?.items
+  const awaitingInput = search && !q
+  const loading = !awaitingInput && !result.isError && !items
+  const results = awaitingInput ? (
+    <Empty showIcon={false}>
+      {t('Axtarış üçün film və ya serialın adını yazın.', 'Enter a film or series title to search.')}
+    </Empty>
+  ) : result.isError ? (
+    <Failure error={result.error} retry={result.refetch} />
+  ) : items?.length ? (
+    <MovieGrid movies={items} />
+  ) : items ? (
+    <Empty showIcon={!search}>{t('Nəticə tapılmadı.', 'No results found.')}</Empty>
+  ) : null
+
   return (
     <Page
       title={
@@ -78,22 +93,12 @@ export default function Catalog({ type, search = false }: { type: Kind; search?:
           </NativeSelect>
         </label>
       </div>
-      {search && !q ? (
-        <Empty showIcon={false}>
-          {t('Axtarış üçün film və ya serialın adını yazın.', 'Enter a film or series title to search.')}
-        </Empty>
-      ) : result.isError ? (
-        <Failure error={result.error} retry={result.refetch} />
-      ) : !result.currentData ? (
-        search ? (
-          <Loading screen />
-        ) : (
-          <Loading cards={6} />
-        )
-      ) : result.currentData.items.length ? (
-        <MovieGrid movies={result.currentData.items} />
+      {search ? (
+        <LoadingTransition loading={loading}>{results}</LoadingTransition>
+      ) : loading ? (
+        <Loading cards={6} />
       ) : (
-        <Empty showIcon={!search}>{t('Nəticə tapılmadı.', 'No results found.')}</Empty>
+        results
       )}
       {(!search || q) && (page > 1 || result.currentData?.hasNext) && (
         <nav className="paginator" aria-label={t('Səhifələr', 'Pagination')}>

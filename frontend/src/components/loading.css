@@ -12,7 +12,7 @@
     var(--background);
 }
 
-.page > .loading-screen {
+.page > .loading-view > .loading-view-screen > .loading-screen {
   min-block-size: 48svh;
 }
 
@@ -26,13 +26,66 @@
   aspect-ratio: 1;
   margin-block-end: 1.25rem;
   color: var(--brand);
-  animation-duration: 1.65s;
+  transform-origin: center;
+  animation: loading-spin 950ms linear infinite;
 }
 
 .loading-screen .loading-brand {
   font-size: clamp(2.55rem, 8vw, 3.35rem);
 }
 
+@keyframes loading-spin {
+  from { transform: rotate(0turn); }
+  to { transform: rotate(1turn); }
+}
+
+.loading-view {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.loading-view[data-loading="true"] > .loading-view-content,
+.loading-view[data-loading="false"] > .loading-view-screen {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .route-content { animation: route-in 160ms ease-out; }
+
+  .loading-view-screen,
+  .loading-view-content {
+    transition: opacity 210ms ease-out, display 210ms allow-discrete;
+  }
+
+  .loading-view-screen {
+    opacity: 1;
+    @starting-style { opacity: 0; }
+  }
+
+  .loading-view-content {
+    opacity: 1;
+    @starting-style { opacity: 0; }
+  }
+
+  .loading-view[data-loading="true"] > .loading-view-content {
+    opacity: 0;
+    transition: none;
+  }
+
+  .loading-view[data-loading="false"] > .loading-view-screen {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+@keyframes route-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .loading-screen .loading-spinner { animation-name: none; }
+  .loading-screen .loading-spinner { animation-duration: 4s !important; }
 }
