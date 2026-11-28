@@ -2,7 +2,7 @@ const { fail } = require('./validate')
 const { cached } = require('./catalogCache')
 
 const source = (process.env.CINEMETA_BASE_URL || 'https://v3-cinemeta.strem.io').replace(/\/$/, '')
-const selection = require('./selection')
+const editorial = require('./editorial')
 const omdbOnly =
   process.env.CATALOG_PROVIDER === 'omdb' ||
   (!process.env.CATALOG_PROVIDER && process.env.NODE_ENV === 'production')
@@ -81,11 +81,15 @@ async function movieDetails(type, id) {
   if (!['movie', 'series'].includes(type) || !/^tt\d{7,10}$/.test(id)) fail(400, 'invalid')
   if (omdbOnly) {
     if (!process.env.OMDB_API_KEY) fail(503, 'catalog')
-    return cached('omdb/' + type + '/' + id, async () => {
-      const movie = await omdbDetails(type, id)
-      if (!movie) fail(404, 'missing')
-      return movie
-    })
+    return cached(
+      'omdb/' + type + '/' + id,
+      async () => {
+        const movie = await omdbDetails(type, id)
+        if (!movie) fail(404, 'missing')
+        return movie
+      },
+      { freshForMs: 24 * 60 * 60_000 },
+    )
   }
   return cached(type + '/' + id, async () => {
     const [cinemeta, omdb] = await Promise.allSettled([
@@ -144,35 +148,44 @@ async function search(type, query, genre) {
   return results
 }
 
+async function omdbEditorial(type, page, genre) {
+  const titles = Object.entries(editorial[type]).filter(([, genres]) => !genre || genres.includes(genre))
+  const offset = (page - 1) * rowsPerPage
+  const items = await Promise.all(
+    titles.slice(offset, offset + rowsPerPage).map(async ([id]) => {
+      try {
+        return await movieDetails(type, id)
+      } catch (error) {
+        if (error.publicCode === 'missing') return null
+        throw error
+      }
+    }),
+  )
+  return { items: items.filter(Boolean), hasNext: offset + rowsPerPage < titles.length }
+}
+
 async function omdbCatalog(type, page, query, genre) {
   if (!process.env.OMDB_API_KEY) fail(503, 'catalog')
-  let ids
-  let hasNext = false
-  if (query) {
-    if (page > 100) return { items: [], hasNext: false }
-    const response = await cached('omdb/search/' + JSON.stringify([type, query, page]), async () => {
-      const url = new URL(process.env.OMDB_BASE_URL || 'https://www.omdbapi.com/')
-      url.search = new URLSearchParams({
-        apikey: process.env.OMDB_API_KEY,
-        s: query,
-        type,
-        page: String(page),
-      })
-      const result = await readJson(url)
-      if (result?.Response === 'False' && /not found/i.test(result.Error))
-        return { Search: [], totalResults: 0 }
-      if (result?.Response === 'False' && /too many results/i.test(result.Error)) fail(400, 'specific')
-      if (!Array.isArray(result?.Search)) fail(503, 'catalog')
-      return result
+  if (!query) return omdbEditorial(type, page, genre)
+  if (page > 100) return { items: [], hasNext: false }
+  const response = await cached('omdb/search/' + JSON.stringify([type, query, page]), async () => {
+    const url = new URL(process.env.OMDB_BASE_URL || 'https://www.omdbapi.com/')
+    url.search = new URLSearchParams({
+      apikey: process.env.OMDB_API_KEY,
+      s: query,
+      type,
+      page: String(page),
     })
-    ids = response.Search.map((item) => item.imdbID)
-    hasNext = page < 100 && page * 10 < Number(response.totalResults)
-  } else {
-    if (page !== 1) return { items: [], hasNext: false }
-    ids = [...selection].filter(([key]) => key.startsWith(type + '/')).map(([, id]) => id)
-  }
-  const items = await Promise.all(ids.map((id) => movieDetails(type, id)))
-  return { items: genre ? items.filter((m) => m.genres.includes(genre)) : items, hasNext }
+    const result = await readJson(url)
+    if (result?.Response === 'False' && /not found/i.test(result.Error))
+      return { Search: [], totalResults: 0 }
+    if (result?.Response === 'False' && /too many results/i.test(result.Error)) fail(400, 'specific')
+    if (!Array.isArray(result?.Search)) fail(503, 'catalog')
+    return result
+  })
+  const items = await Promise.all(response.Search.map(({ imdbID }) => movieDetails(type, imdbID)))
+  const hasNext = page < 100 && page * 10 < Number(response.totalResults)
+  return { items: genre ? items.filter((movie) => movie.genres.includes(genre)) : items, hasNext }
 }
 
 async function findMovies(type, page, query, genre) {

@@ -11,9 +11,9 @@ const snapshot = model(
 
 const pending = new Map()
 
-async function refresh(key, load) {
+async function refresh(key, load, freshForMs) {
   const stored = await snapshot.findById(key).lean()
-  if (stored && Date.now() - stored.fetchedAt.getTime() < 15 * 60_000) return stored.value
+  if (stored && Date.now() - stored.fetchedAt.getTime() < freshForMs) return stored.value
   let value
   try {
     value = await load()
@@ -25,9 +25,9 @@ async function refresh(key, load) {
   return value
 }
 
-async function cached(key, load) {
+async function cached(key, load, { freshForMs = 15 * 60_000 } = {}) {
   if (pending.has(key)) return pending.get(key)
-  const promise = refresh(key, load)
+  const promise = refresh(key, load, freshForMs)
   pending.set(key, promise)
   try {
     return await promise

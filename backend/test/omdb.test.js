@@ -4,6 +4,7 @@ const http = require('node:http')
 const { once } = require('node:events')
 const { randomUUID } = require('node:crypto')
 const mongoose = require('mongoose')
+const editorial = require('../src/utils/editorial')
 
 test('OMDb provider uses title details, editorial IDs, search pagination, genres and persisted cache', async () => {
   const db = 'meqaflix_test_' + randomUUID().replaceAll('-', '')
@@ -22,11 +23,11 @@ test('OMDb provider uses title details, editorial IDs, search pagination, genres
     } else
       data = {
         Response: 'True',
-        Type: 'movie',
+        Type: Object.hasOwn(editorial.series, params.get('i')) ? 'series' : 'movie',
         imdbID: params.get('i'),
         Title: 'Fixture',
         Year: '2014',
-        Genre: 'Drama, Sci-Fi',
+        Genre: (editorial.movie[params.get('i')] || editorial.series[params.get('i')] || []).join(', '),
         imdbRating: '8.7',
         Director: 'Fixture director',
         Actors: 'Fixture actor',
@@ -46,8 +47,27 @@ test('OMDb provider uses title details, editorial IDs, search pagination, genres
     process.env.CATALOG_PROVIDER = 'omdb'
     await mongoose.connect('mongodb://127.0.0.1:27017/' + db)
     const { findMovies, movieDetails } = require('../src/utils/catalog')
-    const selection = await findMovies('movie', 1, '', 'Drama')
-    assert.equal(selection.items.length, 4)
+    for (const type of ['movie', 'series']) {
+      const firstPage = await findMovies(type, 1, '', '')
+      const secondPage = await findMovies(type, 2, '', '')
+      const lastPage = await findMovies(type, 3, '', '')
+      assert.deepEqual([firstPage.hasNext, secondPage.hasNext, lastPage.hasNext], [true, true, false])
+      assert.equal(firstPage.items.length, 18)
+      assert.equal(secondPage.items.length, 18)
+      const ids = [firstPage, secondPage, lastPage].flatMap(({ items }) => items.map(({ id }) => id))
+      assert.deepEqual(ids, Object.keys(editorial[type]))
+      assert.deepEqual(await findMovies(type, 4, '', ''), { items: [], hasNext: false })
+    }
+    const family = await findMovies('movie', 1, '', 'Family')
+    assert.deepEqual(
+      family.items.map(({ id }) => id),
+      Object.entries(editorial.movie)
+        .filter(([, genres]) => genres.includes('Family'))
+        .map(([id]) => id),
+    )
+    assert(family.items.some(({ id }) => id === 'tt0910970'))
+    assert(family.items.every(({ genres }) => genres.includes('Family')))
+    assert.deepEqual(await findMovies('movie', 1, '', 'Not a genre'), { items: [], hasNext: false })
     const first = await findMovies('movie', 1, 'space', '')
     assert.equal(first.hasNext, true)
     assert.equal(first.items[0].rating, '8.7')

@@ -25,7 +25,7 @@ function Shelf({ type }: { type: Kind }) {
       ) : query.isError ? (
         <Failure error={query.error} retry={query.refetch} />
       ) : query.data?.items.length ? (
-        <MovieGrid movies={query.data.items.slice(0, 6)} />
+        <MovieGrid movies={query.data.items.slice(0, 12)} />
       ) : (
         <Empty>{t('Nəticə tapılmadı.', 'No results found.')}</Empty>
       )}
