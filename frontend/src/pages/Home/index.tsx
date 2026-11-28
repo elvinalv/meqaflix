@@ -1,3 +1,5 @@
+import { buttonVariants } from '@/components/ui/button-variants'
+import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronLeft, ChevronRight, Star } from 'lucide-react'
@@ -37,65 +39,72 @@ export default function Home() {
   const movie = query.currentData
   return (
     <>
-      <section className="hero" aria-label={t('Redaksiyanın seçimi', 'Editor’s selection')}>
-        {(movie?.backdrop || movie?.poster) && (
-          <img className="hero-image" src={movie.backdrop || movie.poster} fetchPriority="high" alt="" />
-        )}
-        <div className="hero-shade" />
-        <div className="wrap hero-inner">
-          <div className="hero-content">
-            {movie ? (
-              <>
-                <div className="eyebrow">{t('Redaksiyanın seçimi', 'Editor’s selection')}</div>
-                <h1>{movie.title}</h1>
-                <div className="meta">
-                  {movie.rating && (
-                    <span className="rating">
-                      <Star size={15} /> IMDb {movie.rating}
+      {query.isLoading && <Loading screen />}
+      <div hidden={query.isLoading}>
+        <section className="hero" aria-label={t('Redaksiyanın seçimi', 'Editor’s selection')}>
+          {(movie?.backdrop || movie?.poster) && (
+            <img className="hero-image" src={movie.backdrop || movie.poster} fetchPriority="high" alt="" />
+          )}
+          <div className="hero-shade" />
+          <div className="wrap hero-inner">
+            <div className="hero-content">
+              {movie ? (
+                <>
+                  <div className="eyebrow">{t('Redaksiyanın seçimi', 'Editor’s selection')}</div>
+                  <h1>{movie.title}</h1>
+                  <div className="meta">
+                    {movie.rating && (
+                      <span className="rating">
+                        <Star size={15} /> IMDb {movie.rating}
+                      </span>
+                    )}
+                    <span>{movie.year}</span>
+                    <span>
+                      {movie.genres
+                        .slice(0, 2)
+                        .map((g) => (lang === 'az' ? genres[g] || g : g))
+                        .join(' · ')}
                     </span>
-                  )}
-                  <span>{movie.year}</span>
-                  <span>
-                    {movie.genres
-                      .slice(0, 2)
-                      .map((g) => (lang === 'az' ? genres[g] || g : g))
-                      .join(' · ')}
-                  </span>
-                </div>
-                <p>{(lang === 'az' && movie.descriptionAz) || movie.description}</p>
-                <div className="actions">
-                  <Link className="button-link" to={'/movie/' + movie.id}>
-                    {t('Film haqqında', 'Explore film')} <ArrowRight size={17} />
-                  </Link>
-                  <FavoriteButton movie={movie} full />
-                </div>
-              </>
-            ) : query.isError ? (
-              <Failure error={query.error} retry={query.refetch} />
-            ) : (
-              <Loading />
-            )}
+                  </div>
+                  <p>{(lang === 'az' && movie.descriptionAz) || movie.description}</p>
+                  <div className="actions">
+                    <Link className={buttonVariants({ className: 'button-link' })} to={'/movie/' + movie.id}>
+                      {t('Film haqqında', 'Explore film')} <ArrowRight size={17} />
+                    </Link>
+                    <FavoriteButton movie={movie} full />
+                  </div>
+                </>
+              ) : query.isError ? (
+                <Failure error={query.error} retry={query.refetch} />
+              ) : (
+                <Loading />
+              )}
+            </div>
+            <div className="hero-controls">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('Əvvəlki film', 'Previous film')}
+                onClick={() => setIndex((index + picks.length - 1) % picks.length)}
+              >
+                <ChevronLeft />
+              </Button>
+              <span>{String(index + 1).padStart(2, '0')} / 03</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('Növbəti film', 'Next film')}
+                onClick={() => setIndex((index + 1) % picks.length)}
+              >
+                <ChevronRight />
+              </Button>
+            </div>
           </div>
-          <div className="hero-controls">
-            <button
-              aria-label={t('Əvvəlki film', 'Previous film')}
-              onClick={() => setIndex((index + picks.length - 1) % picks.length)}
-            >
-              <ChevronLeft />
-            </button>
-            <span>{String(index + 1).padStart(2, '0')} / 03</span>
-            <button
-              aria-label={t('Növbəti film', 'Next film')}
-              onClick={() => setIndex((index + 1) % picks.length)}
-            >
-              <ChevronRight />
-            </button>
-          </div>
+        </section>
+        <div className="wrap">
+          <Shelf type="movie" />
+          <Shelf type="series" />
         </div>
-      </section>
-      <div className="wrap">
-        <Shelf type="movie" />
-        <Shelf type="series" />
       </div>
     </>
   )

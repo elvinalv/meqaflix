@@ -22,4 +22,4 @@ SOFTWARE.
 
 Source https://github.com/satnaing/shadcn-admin
 Revision 76b0248cb6a1fa6ab60c6de80a2f242cf2b3878f
-Adapted card, tabs and dashboard overview for MeqaFlix.
+Adapted sidebar, sheet, tooltip, separator, skeleton, card, table, input and textarea for MeqaFlix.

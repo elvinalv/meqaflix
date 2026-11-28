@@ -1,3 +1,7 @@
+import ConfirmationProvider from '@/components/ConfirmationProvider'
+import { buttonVariants } from '@/components/ui/button-variants'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { Bell, Bookmark, Menu, Moon, Search as SearchIcon, Sun, UserRound, X } from 'lucide-react'
@@ -57,23 +61,31 @@ function Navbar() {
         <Brand />
         <nav className="nav-links">{nav(links)}</nav>
         <div className="nav-actions">
-          <Link className="icon-button" aria-label={t('Axtarış', 'Search')} to="/search">
+          <Link
+            className={buttonVariants({ variant: 'ghost', size: 'icon', className: 'icon-button' })}
+            aria-label={t('Axtarış', 'Search')}
+            to="/search"
+          >
             <SearchIcon />
           </Link>
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             className="icon-button"
             aria-label={t('Dili dəyiş', 'Change language')}
             onClick={() => dispatch(language(lang === 'az' ? 'en' : 'az'))}
           >
             {lang === 'az' ? 'EN' : 'AZ'}
-          </button>
-          <button
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
             className="icon-button"
             aria-label={t('Mövzunu dəyiş', 'Change theme')}
             onClick={() => dispatch(appearance(theme === 'dark' ? 'light' : 'dark'))}
           >
             {theme === 'dark' ? <Sun /> : <Moon />}
-          </button>
+          </Button>
           {user ? (
             <Link
               className="icon-button"
@@ -84,11 +96,13 @@ function Navbar() {
               {unread > 0 && <sup>{unread}</sup>}
             </Link>
           ) : (
-            <Link className="button-link" to="/login">
+            <Link className={buttonVariants({ className: 'button-link' })} to="/login">
               {t('Daxil ol', 'Sign in')}
             </Link>
           )}
-          <button
+          <Button
+            variant="ghost"
+            size="icon"
             className="icon-button"
             aria-label={t('Menyu', 'Menu')}
             aria-expanded={open}
@@ -96,7 +110,7 @@ function Navbar() {
             onClick={() => setOpen(!open)}
           >
             {open ? <X /> : user ? <UserRound /> : <Menu />}
-          </button>
+          </Button>
         </div>
       </div>
       {open && (
@@ -112,7 +126,8 @@ function Navbar() {
           {user?.role === 'admin' && nav([['/admin', t('Admin paneli', 'Admin dashboard')]])}
           {nav([['/settings', t('Parametrlər', 'Settings')]])}
           {user && (
-            <button
+            <Button
+              variant="ghost"
               disabled={state.isLoading}
               onClick={async () => {
                 if (await act(logout().unwrap())) {
@@ -123,7 +138,7 @@ function Navbar() {
               }}
             >
               {t('Hesabdan çıx', 'Sign out')}
-            </button>
+            </Button>
           )}
         </nav>
       )}
@@ -134,7 +149,7 @@ function Guard({ admin = false }: { admin?: boolean }) {
   const q = api.useSessionQuery(),
     location = useLocation()
   if (q.isError) return <Failure error={q.error} retry={q.refetch} />
-  if (!q.data) return <Loading />
+  if (!q.data) return <Loading screen />
   if (!q.data.user)
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   if (admin && q.data.user.role !== 'admin') return <Navigate to="/dashboard" replace />
@@ -159,67 +174,75 @@ export default function App() {
     return () => clearTimeout(timer)
   }, [toast, dispatch])
   return (
-    <div className="app-shell">
-      {location.pathname !== '/admin' && <Navbar key={location.pathname} />}
-      <main>
-        <Routes>
-          <Route index element={<Home />} />
-          <Route path="movies" element={<Movies />} />
-          <Route path="series" element={<Series />} />
-          <Route path="movie/:id" element={<MovieDetails type="movie" />} />
-          <Route path="series/:id" element={<MovieDetails type="series" />} />
-          <Route path="search" element={<Search />} />
-          <Route path="news" element={<News />} />
-          <Route path="news/:id" element={<ArticlePage />} />
-          <Route path="login" element={<Auth />} />
-          <Route path="register" element={<Auth register />} />
-          <Route path="settings" element={<Settings />} />
-          <Route element={<Guard />}>
-            <Route path="favorites" element={<Watchlist />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="profile" element={<Profile />} />
-            <Route path="notifications" element={<Notifications />} />
-          </Route>
-          <Route element={<Guard admin />}>
-            <Route
-              path="admin"
-              element={
-                <Suspense fallback={<Loading />}>
-                  <Admin />
-                </Suspense>
-              }
-            />
-          </Route>
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </main>
-      {location.pathname !== '/admin' && (
-        <footer className="footer">
-          <div className="wrap footer-inner">
-            <Brand />
-            <nav>
-              <Link to="/favorites">
-                <Bookmark size={15} /> {t('Favoritlər', 'Favorites')}
-              </Link>
-              <Link to="/settings">{t('Parametrlər', 'Settings')}</Link>
-              <Link to="/news">{t('Xəbərlər', 'News')}</Link>
-            </nav>
-            <small>© {new Date().getFullYear()} MeqaFlix</small>
-          </div>
-        </footer>
-      )}
-      {toast && (
-        <div className={'toast ' + (toast.error ? 'error' : '')} role={toast.error ? 'alert' : 'status'}>
-          {toast.text}
-          <button
-            className="icon-button"
-            aria-label={t('Bağla', 'Close')}
-            onClick={() => dispatch(message(null))}
+    <ConfirmationProvider>
+      <div className="app-shell">
+        {location.pathname !== '/admin' && <Navbar key={location.pathname} />}
+        <main>
+          <Routes>
+            <Route index element={<Home />} />
+            <Route path="movies" element={<Movies />} />
+            <Route path="series" element={<Series />} />
+            <Route path="movie/:id" element={<MovieDetails type="movie" />} />
+            <Route path="series/:id" element={<MovieDetails type="series" />} />
+            <Route path="search" element={<Search />} />
+            <Route path="news" element={<News />} />
+            <Route path="news/:id" element={<ArticlePage />} />
+            <Route path="login" element={<Auth />} />
+            <Route path="register" element={<Auth register />} />
+            <Route path="settings" element={<Settings />} />
+            <Route element={<Guard />}>
+              <Route path="favorites" element={<Watchlist />} />
+              <Route path="dashboard" element={<Dashboard />} />
+              <Route path="profile" element={<Profile />} />
+              <Route path="notifications" element={<Notifications />} />
+            </Route>
+            <Route element={<Guard admin />}>
+              <Route
+                path="admin"
+                element={
+                  <Suspense fallback={<Loading screen />}>
+                    <Admin />
+                  </Suspense>
+                }
+              />
+            </Route>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </main>
+        {location.pathname !== '/admin' && (
+          <footer className="footer">
+            <div className="wrap footer-inner">
+              <Brand />
+              <nav>
+                <Link to="/favorites">
+                  <Bookmark size={15} /> {t('Favoritlər', 'Favorites')}
+                </Link>
+                <Link to="/settings">{t('Parametrlər', 'Settings')}</Link>
+                <Link to="/news">{t('Xəbərlər', 'News')}</Link>
+              </nav>
+              <small>© {new Date().getFullYear()} MeqaFlix</small>
+            </div>
+          </footer>
+        )}
+        {toast && (
+          <Alert
+            className="toast"
+            variant={toast.error ? 'destructive' : 'default'}
+            role={toast.error ? 'alert' : 'status'}
           >
-            <X size={15} />
-          </button>
-        </div>
-      )}
-    </div>
+            <AlertDescription>{toast.text}</AlertDescription>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="icon-button"
+              aria-label={t('Bağla', 'Close')}
+              onClick={() => dispatch(message(null))}
+            >
+              <X size={15} />
+            </Button>
+          </Alert>
+        )}
+      </div>
+    </ConfirmationProvider>
   )
 }

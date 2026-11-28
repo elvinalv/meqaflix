@@ -1,3 +1,5 @@
+import { Input } from '@/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { useSearchParams } from 'react-router-dom'
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react'
 import { api } from '@/lib/api'
@@ -39,7 +41,7 @@ export default function Catalog({ type, search = false }: { type: Kind; search?:
           }}
         >
           <Search size={18} />
-          <input
+          <Input
             name="q"
             type="search"
             maxLength={160}
@@ -52,24 +54,24 @@ export default function Catalog({ type, search = false }: { type: Kind; search?:
         {search && (
           <label className="field">
             <span>{t('Kateqoriya', 'Category')}</span>
-            <select value={kind} onChange={(e) => change('type', e.target.value)}>
-              <option value="movie">{t('Filmlər', 'Films')}</option>
-              <option value="series">{t('Seriallar', 'Series')}</option>
-            </select>
+            <NativeSelect className="w-full" value={kind} onChange={(e) => change('type', e.target.value)}>
+              <NativeSelectOption value="movie">{t('Filmlər', 'Films')}</NativeSelectOption>
+              <NativeSelectOption value="series">{t('Seriallar', 'Series')}</NativeSelectOption>
+            </NativeSelect>
           </label>
         )}
         <label className="field">
           <span>{t('Janr', 'Genre')}</span>
-          <select value={genre} onChange={(e) => change('genre', e.target.value)}>
-            <option value="">{t('Bütün janrlar', 'All genres')}</option>
+          <NativeSelect className="w-full" value={genre} onChange={(e) => change('genre', e.target.value)}>
+            <NativeSelectOption value="">{t('Bütün janrlar', 'All genres')}</NativeSelectOption>
             {Object.entries(genres)
               .filter(([key]) => kind === 'series' || !['Reality-TV', 'Game-Show', 'Talk-Show'].includes(key))
               .map(([en, az]) => (
-                <option key={en} value={en}>
+                <NativeSelectOption key={en} value={en}>
                   {lang === 'az' ? az : en}
-                </option>
+                </NativeSelectOption>
               ))}
-          </select>
+          </NativeSelect>
         </label>
       </div>
       {search && !q ? (

@@ -1,3 +1,4 @@
+import { useConfirmation } from '@/lib/confirmation'
 import { Textarea } from '@/components/ui/textarea'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
@@ -8,6 +9,7 @@ import { Empty, Failure, Form, Loading, Section } from './Common'
 import { Button } from './ui/button'
 
 export default function Comments({ item }: { item: TitleKey }) {
+  const confirm = useConfirmation()
   const { t, act, date } = useUi()
   const location = useLocation()
   const user = api.useSessionQuery().data?.user
@@ -86,10 +88,11 @@ export default function Comments({ item }: { item: TitleKey }) {
                   <Button
                     variant="destructive"
                     disabled={removing.isLoading}
-                    onClick={() => {
-                      if (window.confirm(t('Şərh silinsin?', 'Delete this comment?')))
+                    onClick={() =>
+                      confirm(t('Şərh silinsin?', 'Delete this comment?'), () => {
                         void act(remove(c._id).unwrap(), t('Şərh silindi.', 'Comment deleted.'))
-                    }}
+                      })
+                    }
                   >
                     {t('Sil', 'Delete')}
                   </Button>

@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Bookmark, Check, Film, Star } from 'lucide-react'
@@ -26,7 +27,9 @@ export function FavoriteButton({ movie, full = false }: { movie: TitleKey; full?
     )
   }
   return (
-    <button
+    <Button
+      variant={full ? 'secondary' : 'ghost'}
+      size={full ? 'default' : 'icon'}
       type="button"
       className={full ? 'button-link secondary' : 'save-button'}
       aria-label={label}
@@ -36,7 +39,7 @@ export function FavoriteButton({ movie, full = false }: { movie: TitleKey; full?
       onClick={toggle}
     >
       {saved ? <Check size={18} /> : <Bookmark size={18} />} {full && label}
-    </button>
+    </Button>
   )
 }
 export function Poster({ src, title, className }: { src: string; title: string; className?: string }) {

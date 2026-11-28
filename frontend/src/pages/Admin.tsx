@@ -1,3 +1,13 @@
+import { useConfirmation } from '@/lib/confirmation'
+import {
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart'
+import { Checkbox } from '@/components/ui/checkbox'
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import AdminTable from '@/components/AdminTable'
 import { useState } from 'react'
@@ -6,7 +16,7 @@ import { api } from '@/lib/api'
 import type { Article } from '@/lib/types'
 import { useUi } from '@/lib/ui'
 import { Empty, Failure, Field, Form, Loading } from '@/components/Common'
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Legend } from 'recharts'
+import { Bar, BarChart, XAxis, YAxis } from 'recharts'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { LayoutDashboard, Users as UsersIcon, MessageSquare, Newspaper, Home } from 'lucide-react'
 import {
@@ -52,8 +62,14 @@ function Overview() {
         <CardHeader>
           <CardTitle>{t('Son 7 gündə fəaliyyət', 'Activity in the last 7 days')} (UTC)</CardTitle>
         </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={350}>
+        <CardContent className="min-w-0 overflow-hidden">
+          <ChartContainer
+            className="h-[350px] w-full"
+            config={{
+              users: { label: t('Qeydiyyatlar', 'Registrations'), color: 'var(--primary)' },
+              comments: { label: t('Şərhlər', 'Comments'), color: 'var(--subtle)' },
+            }}
+          >
             <BarChart data={data.series}>
               <XAxis
                 dataKey="date"
@@ -62,9 +78,11 @@ function Overview() {
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(value) =>
-                  new Intl.DateTimeFormat(lang === 'az' ? 'az-AZ' : 'en-GB', { day: 'numeric', month: '2-digit', timeZone: 'UTC' }).format(
-                    new Date(value),
-                  )
+                  new Intl.DateTimeFormat(lang === 'az' ? 'az-AZ' : 'en-GB', {
+                    day: 'numeric',
+                    month: '2-digit',
+                    timeZone: 'UTC',
+                  }).format(new Date(value))
                 }
               />
               <YAxis
@@ -74,28 +92,22 @@ function Overview() {
                 axisLine={false}
                 allowDecimals={false}
               />
-              <Tooltip
-                contentStyle={{
-                  background: 'var(--surface)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--foreground)',
-                }}
-              />
-              <Legend />
+              <ChartTooltip content={<ChartTooltipContent />} />
+              <ChartLegend content={<ChartLegendContent />} />
               <Bar
                 dataKey="users"
                 name={t('Qeydiyyatlar', 'Registrations')}
-                fill="var(--primary)"
+                fill="var(--color-users)"
                 radius={[4, 4, 0, 0]}
               />
               <Bar
                 dataKey="comments"
                 name={t('Şərhlər', 'Comments')}
-                fill="var(--subtle)"
+                fill="var(--color-comments)"
                 radius={[4, 4, 0, 0]}
               />
             </BarChart>
-          </ResponsiveContainer>
+          </ChartContainer>
         </CardContent>
       </Card>
     </div>
@@ -103,6 +115,7 @@ function Overview() {
 }
 
 function Users() {
+  const confirm = useConfirmation()
   const q = api.useUsersQuery(),
     me = api.useSessionQuery().data?.user
   const [change, changing] = api.useUpdateUserMutation(),
@@ -128,20 +141,21 @@ function Users() {
             const u = row.original
             return (
               <div className="actions">
-                <select
+                <NativeSelect
+                  className="w-full"
                   aria-label={t('İstifadəçinin rolu', 'User role') + ' — ' + u.name}
                   disabled={u.id === me?.id || changing.isLoading}
                   value={u.role}
                   onChange={(e) => {
-                    if (window.confirm(t('İstifadəçinin rolu dəyişdirilsin?', 'Change this user’s role?')))
-                      void act(
-                        change({ id: u.id, role: e.target.value === 'admin' ? 'admin' : 'user' }).unwrap(),
-                      )
+                    const role = e.target.value === 'admin' ? 'admin' : 'user'
+                    confirm(t('İstifadəçinin rolu dəyişdirilsin?', 'Change this user’s role?'), () => {
+                      void act(change({ id: u.id, role }).unwrap())
+                    })
                   }}
                 >
-                  <option value="user">{t('İstifadəçi', 'User')}</option>
-                  <option value="admin">{t('İnzibatçı', 'Administrator')}</option>
-                </select>
+                  <NativeSelectOption value="user">{t('İstifadəçi', 'User')}</NativeSelectOption>
+                  <NativeSelectOption value="admin">{t('İnzibatçı', 'Administrator')}</NativeSelectOption>
+                </NativeSelect>
                 {u.id !== me?.id && (
                   <>
                     <Button
@@ -154,17 +168,14 @@ function Users() {
                     <Button
                       variant="destructive"
                       disabled={removing.isLoading}
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            t(
-                              'Bu hesab və ona aid məlumatlar silinsin?',
-                              'Delete this account and its data?',
-                            ),
-                          )
+                      onClick={() =>
+                        confirm(
+                          t('Bu hesab və ona aid məlumatlar silinsin?', 'Delete this account and its data?'),
+                          () => {
+                            void act(remove(u.id).unwrap())
+                          },
                         )
-                          void act(remove(u.id).unwrap())
-                      }}
+                      }
                     >
                       {t('Sil', 'Delete')}
                     </Button>
@@ -180,6 +191,7 @@ function Users() {
 }
 
 function Moderation() {
+  const confirm = useConfirmation()
   const q = api.useAdminCommentsQuery()
   const [remove, state] = api.useDeleteCommentMutation()
   const { t, date, act } = useUi()
@@ -201,10 +213,11 @@ function Moderation() {
           <Button
             variant="destructive"
             disabled={state.isLoading}
-            onClick={() => {
-              if (window.confirm(t('Şərh silinsin?', 'Delete this comment?')))
+            onClick={() =>
+              confirm(t('Şərh silinsin?', 'Delete this comment?'), () => {
                 void act(remove(c._id).unwrap())
-            }}
+              })
+            }
           >
             {t('Sil', 'Delete')}
           </Button>
@@ -216,6 +229,7 @@ function Moderation() {
   )
 }
 function Editor() {
+  const confirm = useConfirmation()
   const q = api.useAdminNewsQuery()
   const [article, setArticle] = useState<Article | null>(null)
   const [save, saving] = api.useSaveNewsMutation(),
@@ -264,10 +278,10 @@ function Editor() {
             defaultValue={article?.body}
           />
         </label>
-        <label>
-          <input type="checkbox" name="published" defaultChecked={article?.published} />{' '}
-          {t('Yayımla', 'Publish')}
-        </label>
+        <div className="flex items-center gap-2">
+          <Checkbox id="publish-article" name="published" value="on" defaultChecked={article?.published} />
+          <label htmlFor="publish-article">{t('Yayımla', 'Publish')}</label>
+        </div>
         <div className="actions">
           <Button type="submit" disabled={saving.isLoading}>
             {t('Saxla', 'Save')}
@@ -300,14 +314,13 @@ function Editor() {
                 <Button
                   variant="destructive"
                   disabled={removing.isLoading}
-                  onClick={async () => {
-                    if (
-                      window.confirm(t('Xəbər silinsin?', 'Delete this article?')) &&
-                      (await act(remove(n._id).unwrap())) &&
-                      article?._id === n._id
-                    )
-                      setArticle(null)
-                  }}
+                  onClick={() =>
+                    confirm(t('Xəbər silinsin?', 'Delete this article?'), async () => {
+                      if (await act(remove(n._id).unwrap())) {
+                        setArticle((current) => (current?._id === n._id ? null : current))
+                      }
+                    })
+                  }
                 >
                   {t('Sil', 'Delete')}
                 </Button>

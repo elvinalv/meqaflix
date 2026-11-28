@@ -1,3 +1,6 @@
+import { Alert, AlertDescription } from './ui/alert'
+import { Skeleton } from './ui/skeleton'
+import { Spinner } from './ui/spinner'
 import { useId, type FormHTMLAttributes, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Film } from 'lucide-react'
@@ -5,29 +8,48 @@ import { useUi } from '@/lib/ui'
 import { Input } from './ui/input'
 import { Button } from './ui/button'
 
-export function Loading({ cards = false }: { cards?: boolean }) {
+export function Loading({ cards = false, screen = false }: { cards?: boolean; screen?: boolean }) {
   const { t } = useUi()
+  const label = t('Yüklənir…', 'Loading…')
+  if (cards) {
+    return (
+      <div role="status" aria-label={label} className="poster-grid">
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="aspect-[2/3] motion-reduce:animate-none" />
+        ))}
+      </div>
+    )
+  }
+  if (screen) {
+    return (
+      <div
+        role="status"
+        className="loading-screen grid min-h-[70svh] place-content-center justify-items-center gap-3 bg-background px-4 text-center"
+      >
+        <span className="brand">
+          Meqa<span>Flix</span>
+        </span>
+        <Spinner aria-hidden="true" className="size-7 text-primary motion-reduce:animate-none" />
+        <span className="text-sm text-muted-foreground">{label}</span>
+      </div>
+    )
+  }
   return (
-    <div
-      role="status"
-      aria-label={t('Yüklənir', 'Loading')}
-      className={cards ? 'poster-grid busy-grid' : 'panel'}
-    >
-      {Array.from({ length: cards ? 6 : 2 }, (_, i) => (
-        <div key={i} className="skeleton" />
-      ))}
+    <div role="status" className="panel flex items-center gap-3">
+      <Spinner aria-hidden="true" className="text-primary motion-reduce:animate-none" />
+      <span className="text-sm text-muted-foreground">{label}</span>
     </div>
   )
 }
 export function Failure({ error, retry }: { error: unknown; retry: () => void }) {
   const { t, errorText } = useUi()
   return (
-    <div className="empty" role="alert">
-      <p>{errorText(error)}</p>
+    <Alert variant="destructive" className="empty">
+      <AlertDescription>{errorText(error)}</AlertDescription>
       <Button variant="outline" onClick={retry}>
         {t('Yenidən cəhd et', 'Try again')}
       </Button>
-    </div>
+    </Alert>
   )
 }
 export function Empty({ children }: { children: ReactNode }) {

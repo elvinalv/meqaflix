@@ -1,3 +1,4 @@
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Link } from 'react-router-dom'
 import { api } from '@/lib/api'
 import { appearance, language } from '@/lib/store'
@@ -51,20 +52,25 @@ export function Settings() {
           <h2>{t('Görünüş və dil', 'Appearance and language')}</h2>
           <label className="field">
             <span>{t('Dil', 'Language')}</span>
-            <select value={lang} onChange={(e) => dispatch(language(e.target.value === 'en' ? 'en' : 'az'))}>
-              <option value="az">Azərbaycan dili</option>
-              <option value="en">English</option>
-            </select>
+            <NativeSelect
+              className="w-full"
+              value={lang}
+              onChange={(e) => dispatch(language(e.target.value === 'en' ? 'en' : 'az'))}
+            >
+              <NativeSelectOption value="az">Azərbaycan dili</NativeSelectOption>
+              <NativeSelectOption value="en">English</NativeSelectOption>
+            </NativeSelect>
           </label>
           <label className="field">
             <span>{t('Mövzu', 'Theme')}</span>
-            <select
+            <NativeSelect
+              className="w-full"
               value={theme}
               onChange={(e) => dispatch(appearance(e.target.value === 'light' ? 'light' : 'dark'))}
             >
-              <option value="dark">{t('Tünd', 'Dark')}</option>
-              <option value="light">{t('Açıq', 'Light')}</option>
-            </select>
+              <NativeSelectOption value="dark">{t('Tünd', 'Dark')}</NativeSelectOption>
+              <NativeSelectOption value="light">{t('Açıq', 'Light')}</NativeSelectOption>
+            </NativeSelect>
           </label>
         </section>
         {user && (
