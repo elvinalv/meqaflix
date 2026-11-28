@@ -502,4 +502,10 @@ img.details-poster { height: auto; }
   .navbar .icon-button { width: 1.75rem; }
 }
 
+@media (max-width: 310px) {
+  .navbar .brand { font-size: 1.45rem; }
+  .navbar .icon-button { width: 1.5rem; }
+  .nav-actions .button-link { padding-inline: .4rem; }
+}
+
 .app-shell:not(:has(.topbar)) > main > .loading-screen { min-height: 100svh; }
