@@ -2,6 +2,7 @@ import { Alert, AlertDescription } from './ui/alert'
 import { Skeleton } from './ui/skeleton'
 import { Spinner } from './ui/spinner'
 import { useId, type FormHTMLAttributes, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Film } from 'lucide-react'
 import { useUi } from '@/lib/ui'
@@ -9,20 +10,30 @@ import { Input } from './ui/input'
 import { Button } from './ui/button'
 import './loading.css'
 
-export function LoadingTransition({ loading, children }: { loading: boolean; children: ReactNode }) {
-  return (
-    <div className="loading-view" data-loading={loading}>
-      <div className="loading-view-screen" aria-hidden={!loading}>
-        <Loading screen />
-      </div>
-      <div className="loading-view-content" inert={loading}>
-        {children}
-      </div>
-    </div>
+export function LoadingScreen({ active = true }: { active?: boolean }) {
+  const { t } = useUi()
+  return createPortal(
+    <div role="status" className="loading-screen" data-active={active} aria-hidden={!active}>
+      <Spinner aria-hidden="true" className="loading-spinner" strokeWidth={1.2} />
+      <span className="brand loading-brand" aria-hidden="true">
+        Meqa<span>Flix</span>
+      </span>
+      <span className="sr-only">{t('Yüklənir…', 'Loading…')}</span>
+    </div>,
+    document.body,
   )
 }
 
-export function Loading({ cards, screen = false }: { cards?: number; screen?: boolean }) {
+export function LoadingTransition({ loading, children }: { loading: boolean; children: ReactNode }) {
+  return (
+    <>
+      <LoadingScreen active={loading} />
+      <div hidden={loading}>{children}</div>
+    </>
+  )
+}
+
+export function Loading({ cards }: { cards?: number }) {
   const { t } = useUi()
   const label = t('Yüklənir…', 'Loading…')
   if (cards) {
@@ -35,17 +46,6 @@ export function Loading({ cards, screen = false }: { cards?: number; screen?: bo
             <Skeleton className="mt-2 h-3 w-1/2 motion-reduce:animate-none" />
           </div>
         ))}
-      </div>
-    )
-  }
-  if (screen) {
-    return (
-      <div role="status" className="loading-screen">
-        <Spinner aria-hidden="true" className="loading-spinner" strokeWidth={1.2} />
-        <span className="brand loading-brand" aria-hidden="true">
-          Meqa<span>Flix</span>
-        </span>
-        <span className="sr-only">{label}</span>
       </div>
     )
   }

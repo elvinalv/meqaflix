@@ -1,8 +1,8 @@
 .loading-screen {
-  position: relative;
-  isolation: isolate;
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
   display: grid;
-  min-block-size: 72svh;
   justify-items: center;
   align-content: center;
   padding: 3rem 1rem;
@@ -12,12 +12,20 @@
     var(--background);
 }
 
-.page > .loading-view > .loading-view-screen > .loading-screen {
-  min-block-size: 48svh;
+.loading-screen[data-active="false"] {
+  display: none;
+  opacity: 0;
+  pointer-events: none;
 }
 
-.app-shell:not(:has(.topbar)) > main > .loading-screen {
-  min-block-size: 100svh;
+html:has(body > .loading-screen[data-active="true"]) {
+  overflow: hidden;
+}
+
+body:has(> .loading-screen[data-active="true"]) > #root {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
 }
 
 .loading-screen .loading-spinner {
@@ -39,45 +47,19 @@
   to { transform: rotate(1turn); }
 }
 
-.loading-view {
-  position: relative;
-  min-inline-size: 0;
-}
-
-.loading-view[data-loading="true"] > .loading-view-content,
-.loading-view[data-loading="false"] > .loading-view-screen {
-  display: none;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .route-content { animation: route-in 160ms ease-out; }
 
-  .loading-view-screen,
-  .loading-view-content {
+  #root {
+    transition: opacity 210ms ease-out;
+  }
+
+  .loading-screen {
     transition: opacity 210ms ease-out, display 210ms allow-discrete;
   }
 
-  .loading-view-screen {
-    opacity: 1;
-    @starting-style { opacity: 0; }
-  }
-
-  .loading-view-content {
-    opacity: 1;
-    @starting-style { opacity: 0; }
-  }
-
-  .loading-view[data-loading="true"] > .loading-view-content {
-    opacity: 0;
+  .loading-screen[data-active="true"] {
     transition: none;
-  }
-
-  .loading-view[data-loading="false"] > .loading-view-screen {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
   }
 }
 

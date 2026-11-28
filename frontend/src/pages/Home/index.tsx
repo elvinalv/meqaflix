@@ -10,9 +10,8 @@ import { Empty, Failure, Loading, LoadingTransition, Section } from '@/component
 import { FavoriteButton, MovieGrid } from '@/components/MovieCard'
 
 const picks = ['tt0816692', 'tt1375666', 'tt1160419']
-function Shelf({ type }: { type: Kind }) {
+function Shelf({ type, query }: { type: Kind; query: ReturnType<typeof api.useCatalogQuery> }) {
   const { t } = useUi()
-  const query = api.useCatalogQuery({ type, page: 1 })
   return (
     <Section
       title={
@@ -20,9 +19,7 @@ function Shelf({ type }: { type: Kind }) {
       }
       to={type === 'movie' ? '/movies' : '/series'}
     >
-      {query.isLoading ? (
-        <Loading cards={12} />
-      ) : query.isError ? (
+      {query.isError ? (
         <Failure error={query.error} retry={query.refetch} />
       ) : query.data?.items.length ? (
         <MovieGrid movies={query.data.items.slice(0, 12)} />
@@ -36,9 +33,12 @@ export default function Home() {
   const { t, lang } = useUi()
   const [index, setIndex] = useState(0)
   const query = api.useMovieQuery({ type: 'movie', id: picks[index] })
+  const films = api.useCatalogQuery({ type: 'movie', page: 1 })
+  const series = api.useCatalogQuery({ type: 'series', page: 1 })
   const movie = query.currentData
+  const loading = query.isLoading || films.isLoading || series.isLoading
   return (
-    <LoadingTransition loading={query.isLoading}>
+    <LoadingTransition loading={loading}>
       <section className="hero" aria-label={t('Redaksiyanın seçimi', 'Editor’s selection')}>
         {(movie?.backdrop || movie?.poster) && (
           <img className="hero-image" src={movie.backdrop || movie.poster} fetchPriority="high" alt="" />
@@ -100,8 +100,8 @@ export default function Home() {
         </div>
       </section>
       <div className="wrap">
-        <Shelf type="movie" />
-        <Shelf type="series" />
+        <Shelf type="movie" query={films} />
+        <Shelf type="series" query={series} />
       </div>
     </LoadingTransition>
   )

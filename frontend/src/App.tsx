@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux'
 import { api } from '@/lib/api'
 import { appearance, language, message, type State } from '@/lib/store'
 import { useUi } from '@/lib/ui'
-import { Failure, Loading } from '@/components/Common'
+import { Failure, LoadingScreen } from '@/components/Common'
 import Home from '@/pages/Home'
 import Movies from '@/pages/Movies'
 import Series from '@/pages/Series'
@@ -149,7 +149,7 @@ function Guard({ admin = false }: { admin?: boolean }) {
   const q = api.useSessionQuery(),
     location = useLocation()
   if (q.isError) return <Failure error={q.error} retry={q.refetch} />
-  if (!q.data) return <Loading screen />
+  if (!q.data) return <LoadingScreen />
   if (!q.data.user)
     return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
   if (admin && q.data.user.role !== 'admin') return <Navigate to="/dashboard" replace />
@@ -200,7 +200,7 @@ export default function App() {
               <Route
                 path="admin"
                 element={
-                  <Suspense fallback={<Loading screen />}>
+                  <Suspense fallback={<LoadingScreen />}>
                     <Admin />
                   </Suspense>
                 }
