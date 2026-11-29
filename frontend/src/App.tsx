@@ -3,7 +3,17 @@ import { buttonVariants } from '@/components/ui/button-variants'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import {
+  Link,
+  NavLink,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useMatch,
+  useNavigate,
+} from 'react-router-dom'
 import { Bell, Bookmark, Menu, Moon, Search as SearchIcon, Sun, UserRound, X } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import { api } from '@/lib/api'
@@ -34,7 +44,11 @@ function Navbar() {
   const session = api.useSessionQuery()
   const user = session.data?.user
   const unread = api.useNoticesQuery(undefined, { skip: !user }).data?.filter((n) => !n.read).length || 0
-  const [open, setOpen] = useState(false)
+  const { key } = useLocation()
+  const [openAt, setOpenAt] = useState<string | null>(null)
+  const open = openAt === key
+
+  if (openAt !== null && !open) setOpenAt(null)
   const [logout, state] = api.useLogoutMutation()
   const navigate = useNavigate()
   const links = [
@@ -51,7 +65,7 @@ function Navbar() {
   ]
   const nav = (items: string[][]) =>
     items.map(([path, label]) => (
-      <NavLink end key={path} to={path} onClick={() => setOpen(false)}>
+      <NavLink end key={path} to={path} onClick={() => setOpenAt(null)}>
         {label}
       </NavLink>
     ))
@@ -107,7 +121,7 @@ function Navbar() {
             aria-label={t('Menyu', 'Menu')}
             aria-expanded={open}
             aria-controls="menu"
-            onClick={() => setOpen(!open)}
+            onClick={() => setOpenAt(open ? null : key)}
           >
             {open ? <X /> : user ? <UserRound /> : <Menu />}
           </Button>
@@ -118,7 +132,7 @@ function Navbar() {
           id="menu"
           className="mobile-nav"
           onKeyDown={(e) => {
-            if (e.key === 'Escape') setOpen(false)
+            if (e.key === 'Escape') setOpenAt(null)
           }}
         >
           {nav(links)}
@@ -132,7 +146,7 @@ function Navbar() {
               onClick={async () => {
                 if (await act(logout().unwrap())) {
                   dispatch(api.util.resetApiState())
-                  setOpen(false)
+                  setOpenAt(null)
                   navigate('/')
                 }
               }}
@@ -159,6 +173,7 @@ export default function App() {
   const { t, lang, theme, dispatch } = useUi()
   const toast = useSelector((s: State) => s.ui.toast)
   const location = useLocation()
+  const adminPage = useMatch('/admin')
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.className = theme
@@ -176,7 +191,7 @@ export default function App() {
   return (
     <ConfirmationProvider>
       <div className="app-shell">
-        {location.pathname !== '/admin' && <Navbar key={location.pathname} />}
+        {!adminPage && <Navbar />}
         <main key={location.pathname} className="route-content">
           <Routes>
             <Route index element={<Home />} />
@@ -209,7 +224,7 @@ export default function App() {
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
-        {location.pathname !== '/admin' && (
+        {!adminPage && (
           <footer className="footer">
             <div className="wrap footer-inner">
               <Brand />
